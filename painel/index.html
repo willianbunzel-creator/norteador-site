@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1f22">
+<title>Painel · Norteador</title>
+<link rel="icon" href="bussola.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
+<link rel="stylesheet" href="painel.css">
+<!-- Pinned to the version in package.json; integrity is the sha384 of that npm file. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"
+  integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script type="module" src="painel.js"></script>
+</head>
+<body>
+
+<main id="entrar" class="entrar" hidden>
+  <img src="bussola.svg" alt="" width="64" height="64">
+  <h1>Painel</h1>
+  <p class="sub">Conteúdo do Norteador</p>
+  <form id="form-email">
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="email" required>
+    <button type="submit">Enviar código</button>
+  </form>
+  <form id="form-codigo" hidden>
+    <p>Enviamos um código de 6 dígitos para <strong id="email-enviado"></strong>.</p>
+    <label for="codigo">Código</label>
+    <input id="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <button type="submit">Entrar</button>
+    <button type="button" id="trocar-email" class="link">Usar outro e-mail</button>
+  </form>
+  <p id="msg-entrar" class="msg" role="alert"></p>
+</main>
+
+<div id="painel" hidden>
+  <p id="faixa-demo" class="faixa-demo" hidden>Demonstração: dados de exemplo, nada é gravado.</p>
+  <header class="topo">
+    <div class="marca"><img src="bussola.svg" alt="" width="30" height="30"><h1>Painel</h1></div>
+    <div class="selos">
+      <span id="pendentes" class="selo"></span>
+      <span id="ajustes" class="selo"></span>
+      <button id="pausa" type="button" role="switch" class="selo" aria-checked="true"></button>
+    </div>
+    <button id="sair" type="button" class="link">Sair</button>
+  </header>
+
+  <nav class="mes" aria-label="Mês">
+    <button id="mes-ant" type="button" aria-label="Mês anterior">‹</button>
+    <h2 id="mes-nome"></h2>
+    <button id="mes-prox" type="button" aria-label="Próximo mês">›</button>
+  </nav>
+
+  <!-- Fixed to the bottom on a phone (thumb reach), inline under the month on wider screens. -->
+  <div id="abas" class="abas" role="tablist" aria-label="Visões">
+    <button type="button" role="tab" id="tab-calendario" aria-controls="aba-calendario" data-aba="calendario">Calendário</button>
+    <button type="button" role="tab" id="tab-lista" aria-controls="aba-lista" data-aba="lista">Lista</button>
+    <button type="button" role="tab" id="tab-desempenho" aria-controls="aba-desempenho" data-aba="desempenho">Desempenho</button>
+  </div>
+
+  <div id="filtros" class="filtros"></div>
+  <div id="lote" class="lote"></div>
+  <p id="msg" class="msg" role="status"></p>
+
+  <section id="aba-calendario" role="tabpanel" aria-labelledby="tab-calendario"></section>
+  <section id="aba-lista" role="tabpanel" aria-labelledby="tab-lista" hidden></section>
+  <section id="aba-desempenho" role="tabpanel" aria-labelledby="tab-desempenho" hidden></section>
+
+</div>
+
+<!-- Item drawer (bottom sheet on a phone, side panel on wider screens) and the in-page confirm. -->
+<dialog id="gaveta" class="gaveta" aria-label="Item"></dialog>
+<dialog id="pergunta" class="pergunta"></dialog>
+<div id="toast" class="toast" hidden></div>
+
+</body>
+</html>
