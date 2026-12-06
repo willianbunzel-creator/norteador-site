@@ -188,3 +188,12 @@ export const urlFresca = (entrada, agora) => entrada != null && agora - entrada.
 
 // The paths (once each) that still need a signed link: never signed, or signed too long ago.
 export const aAssinar = (caminhos, cache, agora) => [...new Set(caminhos)].filter((c) => !urlFresca(cache.get(c), agora));
+
+// The painel's light copy of a final video (montar.ts writes it to <mes>/previa/): a 360×640 mp4
+// and its poster. null for anything that is not an mp4 (images have no preview).
+export function caminhosDePrevia(arquivo) {
+  const m = /^(.*\/)?([^/]+)\.mp4$/.exec(arquivo);
+  if (!m) return null;
+  const base = `${m[1] ?? ''}previa/${m[2]}`;
+  return { video: `${base}.mp4`, capa: `${base}.jpg` };
+}

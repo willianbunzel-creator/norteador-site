@@ -171,6 +171,7 @@ textarea { font: inherit; resize: vertical; }
 .previa .midia { display: block; max-width: 100%; max-height: 62dvh; margin: 0 auto; object-fit: contain; }
 .previa.carrossel { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .previa.carrossel .midia { flex: 0 0 100%; width: 100%; scroll-snap-align: center; }
+.gaveta-corpo > .qualidade { justify-self: start; margin-top: -8px; padding: 0; font-size: 13px; }
 .midia.demo { display: grid; place-content: center; gap: 6px; text-align: center; width: min(100%, 300px); aspect-ratio: 9 / 16; max-height: 62dvh; color: var(--ink); background: linear-gradient(160deg, #24474c, #0d1f22 70%); }
 .previa.feed .midia.demo { aspect-ratio: 4 / 5; }
 .midia.demo .play { font-size: 40px; color: var(--ouro-claro); }

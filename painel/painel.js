@@ -10,6 +10,7 @@ import {
   SITUACOES,
   agruparPorDia,
   aprovaveis,
+  caminhosDePrevia,
   diaSP,
   filtrar,
   gradeDoMes,
@@ -495,21 +496,37 @@ async function carregarPrevia(i, caixa) {
     );
   }
   if (!i.arquivos?.length) return caixa.replaceChildren(el('p', { class: 'vazio' }, 'Sem mídia montada.'));
-  const { data, error } = await db.storage.from('lotes').createSignedUrls(i.arquivos, 3600);
+  // Videos play their light preview with its poster (signed in the same batch); the final file
+  // only when the preview is missing, and always behind "Ver em qualidade final".
+  const previas = i.arquivos.map(caminhosDePrevia);
+  const caminhos = [...i.arquivos, ...previas.flatMap((p) => (p ? [p.video, p.capa] : []))];
+  const { data, error } = await db.storage.from('lotes').createSignedUrls(caminhos, 3600);
   if (!caixa.isConnected) return; // the drawer moved on meanwhile
   if (error) {
     console.error(error);
     return caixa.replaceChildren(el('p', { class: 'vazio' }, 'Não foi possível abrir a prévia.'));
   }
+  const url = new Map(data.map((f) => [f.path, f.error ? null : f.signedUrl]));
+  const finais = [];
   caixa.replaceChildren(
-    ...data.map((f) =>
-      f.error
-        ? el('p', { class: 'vazio midia' }, 'Arquivo não encontrado.')
-        : /\.(mp4|mov|webm)$/i.test(f.path)
-          ? el('video', { class: 'midia', src: f.signedUrl, controls: '', playsinline: '', preload: 'metadata' })
-          : el('img', { class: 'midia', src: f.signedUrl, alt: '', loading: 'lazy' }),
-    ),
+    ...i.arquivos.map((c, k) => {
+      const final = url.get(c);
+      const previa = previas[k] && url.get(previas[k].video);
+      if (!final && !previa) return el('p', { class: 'vazio midia' }, 'Arquivo não encontrado.');
+      if (!/\.(mp4|mov|webm)$/i.test(c)) return el('img', { class: 'midia', src: final, alt: '', loading: 'lazy' });
+      if (final) finais.push(final);
+      const capa = previa && url.get(previas[k].capa);
+      return el('video', {
+        class: 'midia',
+        src: previa || final,
+        controls: '',
+        playsinline: '',
+        ...(capa ? { poster: capa, preload: 'none' } : { preload: 'metadata' }),
+      });
+    }),
   );
+  for (const f of finais.reverse())
+    caixa.after(el('a', { class: 'link qualidade', href: f, target: '_blank', rel: 'noopener' }, 'Ver em qualidade final'));
 }
 
 function blocoRede(i, l) {

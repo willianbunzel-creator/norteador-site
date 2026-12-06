@@ -1,9 +1,10 @@
 // Painel, Revisão tab (Task 9): every item of the month, as filtered, on one scrolling page with its
 // media, caption and decisions, nothing behind a click. Media links are signed in batches and set
-// only when a card nears the viewport; a video pauses when it leaves, and one plays at a time.
+// only when a card nears the viewport (a video plays its light preview with a poster, the final file
+// only if the preview is missing); a video pauses when it leaves, and one plays at a time.
 // Cards are kept by item id across renders, so an action rebuilds only the card that changed and the
 // scroll position holds.
-import { KIND, PILAR, REDE, aAssinar, aprovaveis, bloqueioDeAprovar, diaSP, horaSP, revisaoPorDia, rotulo, situacaoDoItem, urlFresca } from './logica.js';
+import { KIND, PILAR, REDE, aAssinar, aprovaveis, bloqueioDeAprovar, caminhosDePrevia, diaSP, horaSP, revisaoPorDia, rotulo, situacaoDoItem, urlFresca } from './logica.js';
 
 const LOTE_URLS = 100; // paths per createSignedUrls call
 const cache = new Map(); // path → { url (null = could not sign), em }
@@ -13,6 +14,11 @@ let ctx = null;
 
 const classe = (situacao) => `s-${situacao.toLowerCase()}`;
 const ehVideo = (caminho) => /\.(mp4|mov|webm)$/i.test(caminho);
+// A media file and, for a video, its preview and poster: all signed in the same batch.
+const aAbrir = (c) => {
+  const p = caminhosDePrevia(c);
+  return p ? [c, p.video, p.capa] : [c];
+};
 const fixo = (i) => i.linhas.length > 0 && i.linhas.every((l) => l.estado === 'publicado'); // same rule as the drawer
 
 async function assinarFaltando(caminhos) {
@@ -38,19 +44,23 @@ async function preencher(card) {
   const midias = [...card.querySelectorAll('[data-caminho]')];
   if (!midias.length || (card.dataset.em && urlFresca({ em: Number(card.dataset.em) }, Date.now()))) return;
   card.dataset.em = String(Date.now()); // claimed: a second intersection does not fill it twice
-  const links = await urls(midias.map((m) => m.dataset.caminho));
+  const caminhos = midias.map((m) => aAbrir(m.dataset.caminho));
+  const links = await urls(caminhos.flat());
   // Freshness is the oldest link's signing time (the prefetch may be older than this fill), not now.
   card.dataset.em = String(Math.min(...links.map((l) => l?.em ?? Date.now())));
-  midias.forEach((m, k) => {
-    const url = links[k]?.url;
+  let k = 0;
+  midias.forEach((m, n) => {
+    const [final, previa, capa] = caminhos[n].map(() => links[k++]?.url);
+    const url = previa ?? final; // no preview: the final file, without a poster
     if (!url) return m.replaceWith(ctx.el('p', { class: 'midia-vazia' }, 'Não foi possível abrir este arquivo.'));
+    if (previa && capa) m.poster = capa;
     if (m.src !== url && !(m.tagName === 'VIDEO' && !m.paused)) m.src = url;
   });
 }
 
 const perto = typeof IntersectionObserver === 'function' && new IntersectionObserver(
   (entradas) => entradas.forEach((e) => e.isIntersecting && preencher(e.target)),
-  { rootMargin: '800px 0px' },
+  { rootMargin: '400px 0px' },
 );
 const visivel = typeof IntersectionObserver === 'function' && new IntersectionObserver((entradas) => {
   for (const e of entradas) if (!e.isIntersecting) for (const v of e.target.querySelectorAll('video')) v.pause();
@@ -221,5 +231,5 @@ export function renderRevisao(secao, itens, cb) {
     ...(grupos.length ? grupos : [el('p', { class: 'vazio' }, cb.vazio)]),
   );
   // Prefetch the links of everything on screen in a few batches; cards nearing the viewport use them.
-  if (!cb.demo) urls(itens.flatMap((i) => i.arquivos ?? []));
+  if (!cb.demo) urls(itens.flatMap((i) => (i.arquivos ?? []).flatMap(aAbrir)));
 }
