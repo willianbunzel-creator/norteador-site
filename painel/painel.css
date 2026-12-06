@@ -110,7 +110,7 @@ button { cursor: pointer; }
 .grupo + .grupo .dia-titulo { margin-top: 22px; }
 
 /* Tabs: a bottom bar within thumb reach on a phone */
-.abas { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 4px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: rgba(13, 31, 34, .94); border-top: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.abas { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 4px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: rgba(13, 31, 34, .94); border-top: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .abas button { flex: 1; max-width: 200px; padding: 10px 6px; border: 0; border-radius: 12px; background: none; color: var(--soft); font-size: 15px; }
 .abas button[aria-selected=true] { background: var(--surface-2); color: var(--ouro-claro); font-weight: 600; }
 
@@ -205,6 +205,40 @@ tbody th { text-align: left; font-weight: 600; }
 .ranking li .link { padding: 0; text-align: left; color: var(--ink); }
 .ranking li .meta { display: block; color: var(--soft); font-size: 13px; }
 
+/* Revisão: media, caption and decisions on one scrolling page; one column on a phone */
+.revisao-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 6px; }
+.revisao-barra .meta { color: var(--soft); font-size: 14px; }
+.revisao-barra .secundario { padding: 8px 14px; font-size: 14px; }
+.revisao-grade { display: grid; gap: 14px; grid-template-columns: minmax(0, 420px); justify-content: center; }
+.revisao-cartao { display: grid; align-content: start; border-radius: 16px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.midia-revisao { position: relative; background: #000; }
+.midia-revisao.nove-dezesseis { aspect-ratio: 9 / 16; }
+.midia-revisao.quatro-cinco { aspect-ratio: 4 / 5; }
+.midia-revisao > :is(video, img), .trilho > :is(video, img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.midia-revisao.vazia, .midia-vazia { display: grid; place-content: center; margin: 0; padding: 16px; text-align: center; color: var(--soft); font-size: 14px; background: linear-gradient(160deg, #24474c, #0d1f22 70%); }
+.midia-vazia { height: 100%; }
+.trilho { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.trilho::-webkit-scrollbar { display: none; }
+.trilho > * { flex: 0 0 100%; scroll-snap-align: center; }
+.contagem { position: absolute; top: 10px; right: 10px; padding: 2px 9px; border-radius: 999px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.revisao-corpo { display: grid; gap: 8px; padding: 12px 14px 14px; min-width: 0; }
+.revisao-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.revisao-topo h4 { margin: 0; font-family: var(--serif); font-size: 21px; font-weight: 600; }
+.revisao-corpo p { margin: 0; }
+.revisao-corpo .meta { color: var(--soft); font-size: 13px; }
+.revisao-corpo .aviso { color: var(--ajuste); font-size: 14px; }
+.revisao-corpo .texto { white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; }
+.tom { padding: 0 7px; border-radius: 999px; border: 1px solid var(--ouro); color: var(--ouro-claro); white-space: nowrap; }
+.tom-b { border-color: var(--agendado); color: var(--agendado); }
+.redes { display: flex; flex-wrap: wrap; gap: 6px; }
+.extra { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 14px; }
+.extra h5 { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; }
+.extra ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.revisao-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 4px; }
+.revisao-acoes .link { margin-left: auto; padding: 8px 4px; }
+.revisao-acoes .dica { flex-basis: 100%; margin: 0; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+
 @media (min-width: 760px) {
   .toast { bottom: 24px; }
   .gaveta { width: 500px; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; border-radius: 0; border-width: 0 0 0 1px; }
@@ -219,4 +253,5 @@ tbody th { text-align: left; font-weight: 600; }
   .chip .rot { display: inline; margin-left: 4px; }
   .filtros select { max-width: none; }
   .cartoes { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  .revisao-grade { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); justify-content: stretch; align-items: start; }
 }

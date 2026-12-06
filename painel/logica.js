@@ -166,3 +166,25 @@ export const aprovaveis = (itens, agora) =>
 // The Monday–Sunday row of the month grid holding dia, without the padding; [] if dia is not a
 // day of its month (a stale selection must not throw).
 export const semanaDe = (dia) => (gradeDoMes(dia.slice(0, 7)).find((s) => s.includes(dia)) ?? []).filter(Boolean);
+
+// Revisão tab: São Paulo days in order; inside a day the feed post first, then the stories by time.
+export function revisaoPorDia(itens) {
+  const dias = agruparPorDia(itens);
+  for (const doDia of dias.values()) doDia.sort((a, b) => (a.superficie === 'feed' ? 0 : 1) - (b.superficie === 'feed' ? 0 : 1));
+  return dias;
+}
+
+// Why Aprovar cannot work for this item right now ('' = it can), with the server's own reasons:
+// it refuses a time already past and skips media that is not ready.
+export function bloqueioDeAprovar(item, agora) {
+  if (item.montagem !== 'pronto' || !item.arquivos?.length) return 'Sem mídia pronta: aprovar não tem efeito.';
+  if (Date.parse(item.quando) <= agora.getTime()) return 'O horário já passou. Mude a data antes de aprovar.';
+  return '';
+}
+
+// Signed preview links last 1 h; one older than 50 min is signed again before it is used.
+export const URL_VALE_MS = 50 * 60 * 1000;
+export const urlFresca = (entrada, agora) => entrada != null && agora - entrada.em < URL_VALE_MS;
+
+// The paths (once each) that still need a signed link: never signed, or signed too long ago.
+export const aAssinar = (caminhos, cache, agora) => [...new Set(caminhos)].filter((c) => !urlFresca(cache.get(c), agora));

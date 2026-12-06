@@ -22,6 +22,7 @@ import {
   semanaDe,
   situacaoDoItem,
 } from './logica.js';
+import { renderRevisao } from './revisao.js';
 
 // Public by design: the anon key reads nothing by itself; RLS + eh_admin() guard every row. Never
 // put any other key here.
@@ -397,7 +398,7 @@ function render() {
     b.setAttribute('aria-selected', String(sel));
     b.tabIndex = sel ? 0 : -1;
   }
-  for (const aba of ['calendario', 'lista', 'desempenho']) $(`aba-${aba}`).hidden = aba !== estado.aba;
+  for (const aba of ['calendario', 'lista', 'revisao', 'desempenho']) $(`aba-${aba}`).hidden = aba !== estado.aba;
   for (const s of $('filtros').children) s.classList.toggle('ativo', s.value !== '');
   $('filtros').hidden = estado.aba === 'desempenho';
   const n = aprovaveis(estado.itens, new Date()).length;
@@ -407,6 +408,18 @@ function render() {
   const itens = filtrar(estado.itens, estado.filtros);
   if (estado.aba === 'calendario') renderCalendario(itens);
   if (estado.aba === 'lista') renderLista(itens);
+  if (estado.aba === 'revisao')
+    renderRevisao($('aba-revisao'), itens, {
+      el,
+      tituloDoDia,
+      acao,
+      perguntar,
+      aprovarLote,
+      abrirItem,
+      assinar: (caminhos) => db.storage.from('lotes').createSignedUrls(caminhos, 3600),
+      demo: DEMO,
+      vazio: estado.itens.length ? 'Nenhum item com esses filtros.' : 'Nenhum item neste mês.',
+    });
   if (estado.aba === 'desempenho') renderDesempenho();
 }
 
