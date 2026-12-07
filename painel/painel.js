@@ -256,12 +256,21 @@ async function enviarCodigo(ev) {
   const botao = ev.target.querySelector('[type=submit]');
   botao.disabled = true;
   const email = $('email').value.trim();
-  const { error } = await db.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  // The server checks painel_admins and only then sends; its answer is the same either way.
+  let ok = false;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/painel-codigo`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
+      body: JSON.stringify({ email }),
+    });
+    ok = res.ok;
+  } catch (e) {
+    console.error(e);
+  }
   botao.disabled = false;
-  if (error) {
-    console.error(error);
-    $('msg-entrar').textContent =
-      error.status === 429 ? 'Muitas tentativas. Espere um minuto e tente de novo.' : 'Não foi possível enviar o código. Confira o e-mail.';
+  if (!ok) {
+    $('msg-entrar').textContent = 'Não foi possível pedir o código. Tente de novo.';
     return;
   }
   $('email-enviado').textContent = email;
@@ -294,6 +303,19 @@ function falhaAoCarregar(texto, deNovo) {
 }
 
 async function abrirPainel() {
+  if (!DEMO) {
+    // A valid code is not enough: an app user's session must not open the painel. RLS and the
+    // painel function refuse it on the server anyway; this only keeps the page from showing it.
+    const { data: admin, error } = await db.rpc('eh_admin');
+    if (error) {
+      console.error(error);
+      return mostrarEntrar('Não foi possível conferir o acesso. Tente de novo.');
+    }
+    if (!admin) {
+      await db.auth.signOut({ scope: 'local' }); // local: never logs this person out of the app
+      return mostrarEntrar('Acesso não autorizado.');
+    }
+  }
   $('entrar').hidden = true;
   $('painel').hidden = false;
   let geral;
@@ -302,10 +324,6 @@ async function abrirPainel() {
   } catch (e) {
     console.error(e);
     return falhaAoCarregar('Não foi possível carregar o painel.', abrirPainel);
-  }
-  if (!DEMO && geral.config.length === 0 && !geral.primeiro) {
-    await db.auth.signOut();
-    return mostrarEntrar('Acesso não autorizado.');
   }
   mostrarGeral(geral);
   // First month with something to decide; otherwise the current one.
